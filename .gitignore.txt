@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+
+# Entornos virtuales
+venv/
+env/
+
+# Historial del chat (opcional, si no quieres subirlo)
+chat_history.txt
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db

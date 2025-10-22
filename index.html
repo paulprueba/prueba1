@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chat Tecnológico</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    #chat-container {
+      background: white;
+      width: 400px;
+      height: 90vh;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message {
+      background: #f1f5f9;
+      border-radius: 8px;
+      margin: 5px 0;
+      padding: 8px 12px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .me {
+      background: #d1fae5;
+      align-self: flex-end;
+    }
+
+    .meta {
+      font-size: 0.75em;
+      color: #555;
+      margin-bottom: 3px;
+    }
+
+    #input-area {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+
+    #message {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+    }
+
+    #send {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    #send:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <div id="chat-container">
+    <div id="messages"></div>
+    <div id="input-area">
+      <input id="message" type="text" placeholder="Escribe un mensaje..." />
+      <button id="send">Enviar</button>
+    </div>
+  </div>
+
+  <script>
+    const username = prompt("Introduce tu nombre de usuario:") || "Anónimo";
+    const socket = new WebSocket(`${location.origin.replace(/^http/, "ws")}/ws`);
+
+    socket.onopen = () => {
+      socket.send(username);
+    };
+
+    socket.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      const msgDiv = document.createElement("div");
+      msgDiv.classList.add("message");
+      if (data.sender === "Tú") msgDiv.classList.add("me");
+
+      msgDiv.innerHTML = `
+        <div class="meta"><strong>${data.sender}</strong> • ${data.time}</div>
+        <div>${data.message}</div>
+      `;
+      document.getElementById("messages").appendChild(msgDiv);
+      msgDiv.scrollIntoView({ behavior: "smooth" });
+    };
+
+    document.getElementById("send").onclick = () => {
+      const input = document.getElementById("message");
+      if (input.value.trim() !== "") {
+        socket.send(JSON.stringify({ message: input.value.trim() }));
+        input.value = "";
+      }
+    };
+
+    document.getElementById("message").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") document.getElementById("send").click();
+    });
+  </script>
+</body>
+</html>
